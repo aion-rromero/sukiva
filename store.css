@@ -50,7 +50,7 @@ label.field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
 .bar-link:last-child { background: var(--ink); color: var(--white); }
 .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--white); color: var(--ink); font-size: 12.5px; font-weight: 700; display: inline-grid; place-items: center; }
 .count.bump { animation: bump .45s var(--ease); } @keyframes bump { 40% { transform: scale(1.45); } }
-@media (max-width: 520px) { .bar-link:first-child { display: none; } }
+@media (max-width: 620px) { a.bar-link { display: none; } }
 
 /* ── portada: bucle de fotos cuadradas a sangre + nombre a escala de muro que invierte su color sobre la foto */
 .hero { position: relative; background: var(--ink); color: var(--white); overflow: hidden; }
@@ -223,6 +223,10 @@ label.field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
 .sw.on::after { opacity: 1; }
 @media (min-width: 720px) { .look { gap: 30px 10px; padding: 0 10px; } .sw { flex-basis: 52px; height: 65px; } .swatches { min-height: 76px; } }
 @media (min-width: 1500px) { .look { grid-template-columns: repeat(5, 1fr); } }
+/* ── coming soon */
+.shop.soon { padding-top: 0; }
+.soon-note { padding: 14px var(--pad) 26px; max-width: 60ch; font-size: clamp(15px, 1.5vw, 19px); }
+.soon .card-media { cursor: default; } .soon .card-name { display: block; }
 /* La foto llena su marco sin depender de alturas en porcentaje */
 .card-media .main { position: absolute; inset: 0; display: block; }
 .pdp-gallery figure, .line .thumb { position: relative; overflow: hidden; }

@@ -10,13 +10,14 @@
 <meta name="description" content="SUKIVA: ropa deportiva original con existencia real, precios y tallas actualizados.">
 <link rel="preconnect" href="https://zrjhwthvbsyumzcilqnh.supabase.co" crossorigin>
 <link rel="preload" href="anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="store.css?v=11">
+<link rel="stylesheet" href="store.css?v=12">
 </head>
 <body>
 <header class="bar" id="bar">
   <a class="brand" href="#top" id="brand" aria-label="Inicio">SUKIVA</a>
   <nav class="bar-actions" aria-label="Principal">
     <a class="bar-link" href="#prendas">Prendas</a>
+    <a class="bar-link" href="#proximamente" id="navSoon" hidden>Coming soon</a>
     <button class="bar-link" id="openBag" type="button" aria-haspopup="dialog">Mi solicitud <span class="count" id="bagCount" hidden>0</span></button>
   </nav>
 </header>
@@ -48,6 +49,15 @@
     <p class="empty" id="empty" hidden></p>
   </section>
 
+  <section class="shop soon" id="proximamente" hidden>
+    <div class="shop-head">
+      <h2>Coming soon</h2>
+      <p class="muted" id="soonCount"></p>
+    </div>
+    <p class="soon-note">Modelos y colores que están por llegar.</p>
+    <div class="look" id="soonGrid"></div>
+  </section>
+
   <section class="terms" id="politicas" hidden>
     <h2>Condiciones</h2>
     <div id="policies"></div>
@@ -59,6 +69,7 @@
     <div id="contact"></div>
     <div class="foot-links">
       <a href="#prendas">Prendas</a>
+      <a href="#proximamente" id="footSoon" hidden>Coming soon</a>
       <a href="#politicas" id="footPol" hidden>Condiciones</a>
     </div>
   </div>
@@ -73,7 +84,7 @@
 
 <script src="supabase.js"></script>
 <script src="config.js"></script>
-<script src="common.js?v=11"></script>
-<script src="store.js?v=11"></script>
+<script src="common.js?v=12"></script>
+<script src="store.js?v=12"></script>
 </body>
 </html>

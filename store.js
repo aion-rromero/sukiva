@@ -121,6 +121,7 @@
       min > 0 && text('ink', 'Envío gratis desde ' + money(min), 'Envío nacional'),
       pct > 0 && days > 0 && text('', 'Aparta con ' + Math.round(pct * 100) + '%', 'Liquida en ' + days + ' días'),
       ...data.promotions.map(pm => text('ink', pm.name, pm.description || 'Promoción')),
+      soonList().length && text('ink', 'Coming soon', soonList().length === 1 ? '1 modelo por llegar' : soonList().length + ' modelos por llegar', '#proximamente'),
       data.policies.length && text('', 'Elige bien tu talla', 'Todas las ventas son finales. Lee las condiciones.', '#politicas'),
     ].filter(Boolean);
     // Escritorio (6 columnas): una pieza grande 4×2 con dos al lado y filas de tres; la última cierra la fila.
@@ -197,6 +198,34 @@
     }
     el.append(panel); btn.setAttribute('aria-expanded', 'true'); btn.hidden = true; openQa = { el, close }; draw();
     const first = panel.querySelector('.qa-row .chip:not(:disabled)'); if (first) first.focus({ preventScroll: true });
+  }
+
+  // ── Coming soon: modelos y colores de compras ordenadas que aún no llegan. Sin precio, sin tallas y sin compra.
+  const soonList = () => S('catalog_show_coming_soon') === false ? [] : (data.coming_soon || []).filter(p => p && Array.isArray(p.colors) && p.colors.length);
+  function soonCard(p, i) {
+    const main = h('span', { class: 'main' }); let reel = null;
+    const swatches = h('div', { class: 'swatches', role: 'group', 'aria-label': 'Colores por llegar de ' + p.name }, p.colors.map((c, n) =>
+      h('button', { class: 'sw', type: 'button', title: c.color || 'Color único', 'aria-label': c.color || 'Color único', 'aria-pressed': 'false', onclick: () => show(n) },
+        c.images[0] ? photo(c.images[0], '') : h('span', { 'aria-hidden': 'true' }, (c.color || p.name).slice(0, 2)))));
+    const show = n => { if (reel) reel.stop(); const c = p.colors[n];
+      [...swatches.children].forEach((b, k) => { b.classList.toggle('on', k === n); b.setAttribute('aria-pressed', String(k === n)); });
+      line.textContent = p.colors.length > 1 ? c.color + ' · ' + p.colors.length + ' colores' : c.color || p.category;
+      if (!c.images.length) { reel = null; return main.replaceChildren(h('span', { class: 'ph', 'aria-hidden': 'true' }, initials(p))); }
+      reel = loop(main, c.images, p.name + (c.color ? ', ' + c.color : ''), 1300, { eager: false }); };
+    const line = h('span', { class: 'card-colors' });
+    const el = h('article', { class: 'card' }, swatches,
+      h('div', { class: 'card-top' }, h('div', { class: 'card-media',
+        onmouseenter: () => { if (reel && matchMedia('(hover: hover)').matches) reel.start(true); }, onmouseleave: () => { if (reel) reel.rewind(); } },
+        main, h('span', { class: 'flag out' }, 'Próximamente'))),
+      h('div', { class: 'card-info' }, h('span', { class: 'card-name' }, p.name), line));
+    show(0);
+    return el;
+  }
+  function renderSoon() {
+    const list = soonList();
+    $('proximamente').hidden = $('footSoon').hidden = $('navSoon').hidden = !list.length;
+    $('soonGrid').replaceChildren(list.map(soonCard));
+    $('soonCount').textContent = list.length === 1 ? '1 modelo' : list.length + ' modelos';
   }
 
   function renderGrid() {
@@ -379,7 +408,7 @@
     const { data: res, error } = await db.rpc('get_catalog');
     if (error || !res) { toast('No se pudo cargar la tienda. Revisa tu conexión.', 'bad'); return; }
     data = res; data.products = data.products || []; data.policies = data.policies || []; data.promotions = data.promotions || []; data.settings = data.settings || {};
-    renderTop(); renderBento(); renderFilters(); renderGrid(); renderFoot(); renderCount();
+    renderTop(); renderBento(); renderFilters(); renderGrid(); renderSoon(); renderFoot(); renderCount();
     const m = location.hash.match(/^#p=([0-9a-f-]{36})$/), p = m && data.products.find(x => x.id === m[1]);
     if (p && $('pdp').hidden && $('bag').hidden) openProduct(p, true);
   }
