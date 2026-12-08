@@ -138,7 +138,8 @@
 
   // ── tienda
   function renderFilters() {
-    const cats = ['Todo', ...uniq([...(data.categories || []), ...data.products.map(p => p.category)])];
+    const have = new Set(data.products.map(p => p.category));   // solo categorías con prendas disponibles
+    const cats = ['Todo', ...uniq([...(data.categories || []), ...have]).filter(c => have.has(c))];
     if (!cats.includes(filter.cat)) filter.cat = 'Todo';
     $('cats').replaceChildren(cats.map(c => h('button', { class: 'chip', type: 'button', role: 'tab', 'aria-selected': String(c === filter.cat), onclick: () => pickCat(c) }, c)));
   }
@@ -408,6 +409,12 @@
     const { data: res, error } = await db.rpc('get_catalog');
     if (error || !res) { toast('No se pudo cargar la tienda. Revisa tu conexión.', 'bad'); return; }
     data = res; data.products = data.products || []; data.policies = data.policies || []; data.promotions = data.promotions || []; data.settings = data.settings || {};
+    // Lo agotado no se muestra: se quitan las tallas y colores sin existencia, y los modelos que se quedan sin ninguna.
+    data.products = data.products.map(p => {
+      const variants = (p.variants || []).filter(v => v.available > 0), colors = new Set(variants.map(v => v.color));
+      const own = (p.images || []).filter(i => colors.has(i.color));
+      return { ...p, variants, images: own.length ? own : p.images || [] };
+    }).filter(p => p.variants.length);
     renderTop(); renderBento(); renderFilters(); renderGrid(); renderSoon(); renderFoot(); renderCount();
     const m = location.hash.match(/^#p=([0-9a-f-]{36})$/), p = m && data.products.find(x => x.id === m[1]);
     if (p && $('pdp').hidden && $('bag').hidden) openProduct(p, true);
